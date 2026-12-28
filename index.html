@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="9 人 9 號幸運大抽獎工具，支援自訂名單、滾動動畫、音效與結果排序。" />
+  <meta name="description" content="11 人 11 號幸運大抽獎工具，支援自訂名單、滾動動畫、音效與結果排序。" />
   <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)" />
-  <title>幸運大抽獎｜9人9號</title>
+  <title>幸運大抽獎｜11人11號</title>
   <style>
     :root {
       --bg: #f6f4f0;
@@ -467,9 +467,16 @@
       color: var(--text);
     }
 
+    .drum-value.compact {
+      font-size: 44px;
+    }
+
     @media (min-width: 640px) {
       .drum-value {
         font-size: 76px;
+      }
+      .drum-value.compact {
+        font-size: 54px;
       }
     }
 
@@ -554,13 +561,14 @@
 
     .pool-grid {
       display: grid;
-      grid-template-columns: repeat(9, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
     }
 
     @media (min-width: 640px) {
       .pool-grid {
-        gap: 8px;
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+        gap: 7px;
       }
     }
 
@@ -882,7 +890,7 @@
 
     @media (min-width: 768px) {
       .summary-grid {
-        grid-template-columns: repeat(9, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
       }
     }
 
@@ -1111,7 +1119,7 @@
             <span id="app-ver-tag" role="presentation" tabindex="-1" aria-hidden="true">v1.0</span>
           </div>
           <p class="subtitle tabular">
-            共 9 人 · 9 個號碼（1–9）· 已抽 <strong id="progress-count">0</strong>/9
+            共 11 人 · 11 個號碼（1–11）· 已抽 <strong id="progress-count">0</strong>/11
           </p>
         </div>
       </div>
@@ -1180,8 +1188,8 @@
 
         <div class="pool-section">
           <div class="pool-header">
-            <span>號碼池（1–9）</span>
-            <span class="tabular">剩餘 <strong id="remaining-count">9</strong> 個</span>
+            <span>號碼池（1–11）</span>
+            <span class="tabular">剩餘 <strong id="remaining-count">11</strong> 個</span>
           </div>
           <div id="number-pool" class="pool-grid"></div>
         </div>
@@ -1206,8 +1214,8 @@
     <section id="complete-banner" class="card complete-card hidden">
       <div class="complete-head">
         <div>
-          <h2 class="complete-title">全部 9 位參加者已完成抽獎</h2>
-          <p class="complete-sub">以下係按號碼 1–9 排列嘅最終結果</p>
+          <h2 class="complete-title">全部 11 位參加者已完成抽獎</h2>
+          <p class="complete-sub">以下係按號碼 1–11 排列嘅最終結果</p>
         </div>
         <div class="complete-actions">
           <button id="copy-results-btn" class="btn-secondary-sm" type="button">複製結果</button>
@@ -1224,7 +1232,7 @@
       <div class="modal-head">
         <div>
           <h3 class="modal-title">編輯參加者名單</h3>
-          <p class="modal-sub">自訂 9 位參加者嘅名稱</p>
+          <p class="modal-sub">自訂 11 位參加者嘅名稱</p>
         </div>
         <button id="close-edit-btn" class="close-btn" type="button" aria-label="關閉">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1262,8 +1270,8 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = "lucky_draw_9_state_v1";
-      const TOTAL = 9;
+      const STORAGE_KEY = "lucky_draw_11_state_v1";
+      const TOTAL = 11;
 
       const defaultParticipants = () =>
         Array.from({ length: TOTAL }, (_, i) => ({
@@ -1600,7 +1608,7 @@
         const outerRing = document.getElementById("drum-outer-ring");
 
         if (!isSpinning) {
-          drumValue.classList.remove("reel-tick");
+          drumValue.classList.remove("reel-tick", "compact");
           if (allDone) {
             turnDot.className = "turn-dot success";
             turnText.textContent = "抽獎已全部完成";
@@ -1612,10 +1620,11 @@
               drumSub.textContent = lastDrawn.name;
             } else {
               drumCaption.textContent = "完成";
-              drumValue.textContent = "9/9";
+              drumValue.textContent = `${TOTAL}/${TOTAL}`;
+              drumValue.classList.add("compact");
               drumSub.textContent = "";
             }
-            stageMsg.textContent = "全部 9 個號碼已經分配完畢";
+            stageMsg.textContent = `全部 ${TOTAL} 個號碼已經分配完畢`;
             drawBtn.disabled = false;
             drawBtnLabel.textContent = "重新抽獎";
           } else if (lastDrawn) {
@@ -1676,7 +1685,7 @@
           peopleTab.classList.remove("active");
           peopleList.classList.add("hidden");
           orderList.classList.remove("hidden");
-          panelHint.textContent = "按號碼 1 號至 9 號順序列出對應得主";
+          panelHint.textContent = "按號碼 1 號至 11 號順序列出對應得主";
         }
 
         peopleList.innerHTML = state.participants
@@ -1820,7 +1829,7 @@
               displayNum = pool[secureRandomInt(pool.length)];
             }
             lastShown = displayNum;
-            drumValue.classList.remove("reel-tick");
+            drumValue.classList.remove("reel-tick", "compact");
             void drumValue.offsetWidth;
             drumValue.textContent = String(displayNum);
             drumValue.classList.add("reel-tick");
