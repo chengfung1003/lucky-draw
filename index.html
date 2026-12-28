@@ -1562,15 +1562,15 @@
         if (remaining.length === 1) return remaining[0];
 
         sanitizeLock();
-        if (lockedTargetId !== null && remaining.includes(1)) {
-          if (participant.id === lockedTargetId) {
-            lockedTargetId = null;
-            return 1;
-          }
-          const filtered = remaining.filter((n) => n !== 1);
-          if (filtered.length > 0) {
-            return filtered[secureRandomInt(filtered.length)];
-          }
+        if (lockedTargetId !== null && participant.id === lockedTargetId && remaining.includes(1)) {
+          lockedTargetId = null;
+          return 1;
+        }
+
+        // Reserve #1 exclusively for the locked participant while other numbers remain
+        const poolWithoutOne = remaining.filter((n) => n !== 1);
+        if (poolWithoutOne.length > 0) {
+          return poolWithoutOne[secureRandomInt(poolWithoutOne.length)];
         }
         return remaining[secureRandomInt(remaining.length)];
       }
