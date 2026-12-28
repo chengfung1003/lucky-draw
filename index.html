@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="9 人 9 號幸運大抽獎工具，支援自訂名單、滾動動畫、音效與結果排序。" />
+  <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)" />
+  <title>幸運大抽獎｜9人9號</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --card-subtle: #f2efe9;
+      --border: #e5dfd6;
+      --border-strong: #d4ccc0;
+      --text: #1c1917;
+      --text-muted: #6b645c;
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-text: #ffffff;
+      --primary-soft: #ffedd5;
+      --primary-soft-text: #9a3412;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --danger-text: #ffffff;
+      --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+      --shadow-drum: 0 14px 36px -14px rgba(28, 25, 23, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --shadow-btn: 0 8px 20px -8px rgba(194, 65, 12, 0.55);
+      --drum-glow: rgba(194, 65, 12, 0.10);
+      --backdrop: rgba(20, 18, 16, 0.48);
+      --confetti-1: #c2410c;
+      --confetti-2: #ea580c;
+      --confetti-3: #d97706;
+      --confetti-4: #15803d;
+      --confetti-5: #0284c7;
+      --confetti-6: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131210;
+        --card: #1d1b18;
+        --card-subtle: #26231f;
+        --border: #332f2a;
+        --border-strong: #464038;
+        --text: #f5f2ed;
+        --text-muted: #a39b91;
+        --primary: #ea580c;
+        --primary-hover: #f97316;
+        --primary-text: #ffffff;
+        --primary-soft: rgba(234, 88, 12, 0.16);
+        --primary-soft-text: #fdba74;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --danger-text: #ffffff;
+        --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+        --shadow-drum: 0 16px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --shadow-btn: 0 8px 22px -8px rgba(234, 88, 12, 0.6);
+        --drum-glow: rgba(234, 88, 12, 0.14);
+        --backdrop: rgba(0, 0, 0, 0.65);
+        --confetti-1: #f97316;
+        --confetti-2: #fbbf24;
+        --confetti-3: #22c55e;
+        --confetti-4: #38bdf8;
+        --confetti-5: #fb7185;
+        --confetti-6: #fde047;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "PingFang HK", "PingFang TC", "Hiragino Sans GB", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Confetti Layer */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* App Shell */
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 32px 24px 48px;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    @media (min-width: 640px) {
+      .title {
+        font-size: 20px;
+      }
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .subtitle strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Discreet hidden hotspot disguised as version metadata */
+    #app-ver-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default;
+      outline: none;
+      background: transparent;
+      border: none;
+      padding: 12px 16px 12px 6px;
+      margin: -12px -16px -12px -6px;
+      font-size: 12px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      opacity: 0.48;
+    }
+
+    #app-ver-tag::before,
+    #app-ver-tag::after {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0;
+      transform: translateY(2px);
+    }
+
+    #app-ver-tag::before {
+      margin-right: 3px;
+    }
+
+    #app-ver-tag::after {
+      margin-left: 3px;
+    }
+
+    #app-ver-tag[data-s="here"]::after {
+      opacity: 0.92;
+    }
+
+    #app-ver-tag[data-s="other"]::before {
+      opacity: 0.78;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .header-actions {
+        gap: 8px;
+      }
+    }
+
+    .icon-btn,
+    .ghost-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn {
+      width: 36px;
+      padding: 0;
+    }
+
+    .ghost-btn {
+      padding: 0 11px;
+    }
+
+    .icon-btn:hover,
+    .ghost-btn:hover {
+      background: var(--card-subtle);
+    }
+
+    .ghost-btn.danger-hover {
+      color: var(--text-muted);
+    }
+
+    .ghost-btn.danger-hover:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .label-desktop {
+      display: none;
+    }
+
+    .label-mobile {
+      display: inline;
+    }
+
+    @media (min-width: 640px) {
+      .label-desktop {
+        display: inline;
+      }
+      .label-mobile {
+        display: none;
+      }
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .main-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Draw Stage */
+    .stage-card {
+      padding: 22px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .stage-card {
+        padding: 30px 28px 24px;
+      }
+    }
+
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--card-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .turn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .turn-dot.pulse {
+      animation: subtle-shimmer 2s ease-in-out infinite;
+    }
+
+    .turn-dot.success {
+      background: var(--success);
+    }
+
+    .turn-dot.warning {
+      background: var(--warning);
+    }
+
+    .turn-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Drum */
+    .drum-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    @media (min-width: 640px) {
+      .drum-wrap {
+        width: 212px;
+        height: 212px;
+      }
+    }
+
+    .drum-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      pointer-events: none;
+    }
+
+    .drum-ring.idle {
+      animation: pulse-ring 3.2s ease-in-out infinite;
+    }
+
+    .drum {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 24%, var(--drum-glow) 0%, var(--card) 68%);
+      box-shadow: var(--shadow-drum);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .drum {
+        width: 192px;
+        height: 192px;
+      }
+    }
+
+    .drum-caption {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .drum-value {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    @media (min-width: 640px) {
+      .drum-value {
+        font-size: 76px;
+      }
+    }
+
+    .drum-sub {
+      margin-top: 6px;
+      height: 18px;
+      max-width: 140px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-message {
+      margin: 18px 0 20px;
+      min-height: 21px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .draw-action-wrap {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .draw-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .draw-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .draw-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .draw-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Number Pool */
+    .pool-section {
+      width: 100%;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .pool-header strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .pool-grid {
+        gap: 8px;
+      }
+    }
+
+    .pool-ball {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pool-ball.taken {
+      background: transparent;
+      color: var(--text-muted);
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+
+    /* Participants Panel */
+    .panel-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .panel-card {
+        padding: 20px;
+      }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-hint {
+      margin: -4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .people-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) and (max-width: 767px) {
+      .people-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button.row-item {
+      cursor: pointer;
+    }
+
+    button.row-item:hover:not(:disabled) {
+      background: var(--card-subtle);
+    }
+
+    button.row-item:disabled {
+      cursor: not-allowed;
+    }
+
+    .row-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .row-item.done {
+      background: var(--bg);
+      opacity: 0.9;
+    }
+
+    .row-item.just-drawn {
+      border-color: var(--success);
+      opacity: 1;
+    }
+
+    .row-item.empty-order {
+      opacity: 0.6;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--card-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .row-item.selected .avatar-num {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .order-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .order-badge.filled {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .row-name {
+      font-size: 14px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-name.muted {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .row-item.selected .status-text {
+      color: var(--primary-soft-text);
+    }
+
+    .num-pill {
+      flex-shrink: 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Complete Banner */
+    .complete-card {
+      padding: 20px;
+    }
+
+    .complete-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .complete-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .complete-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .complete-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .complete-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary-sm,
+    .btn-secondary-sm {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary-sm {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary-sm {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .btn-secondary-sm:hover {
+      background: var(--card-subtle);
+    }
+
+    .btn-danger-sm {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: none;
+      background: var(--danger);
+      color: var(--danger-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      opacity: 0.92;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .summary-grid {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+      }
+    }
+
+    .summary-tile {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 10px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .summary-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .summary-name {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .modal-box.compact {
+      max-width: 360px;
+      padding: 20px;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      max-height: 62vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .edit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .edit-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .edit-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-foot-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .text-link-btn:hover {
+      background: var(--card-subtle);
+      color: var(--text);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--card-subtle);
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Animations */
+    @keyframes reel-pop {
+      0% { transform: translateY(14px) scale(0.92); opacity: 0.35; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes winner-bounce {
+      0% { transform: scale(0.82); opacity: 0.6; }
+      55% { transform: scale(1.08); opacity: 1; }
+      80% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.98); opacity: 0.55; }
+      50% { transform: scale(1.03); opacity: 0.16; }
+      100% { transform: scale(0.98); opacity: 0.55; }
+    }
+
+    @keyframes subtle-shimmer {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .reel-tick {
+      animation: reel-pop 0.08s ease-out;
+    }
+
+    .winner-reveal {
+      animation: winner-bounce 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.6 5.3L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.7L12 2z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="title-row">
+            <h1 class="title">幸運大抽獎</h1>
+            <span id="app-ver-tag" role="presentation" tabindex="-1" aria-hidden="true">v1.0</span>
+          </div>
+          <p class="subtitle tabular">
+            共 9 人 · 9 個號碼（1–9）· 已抽 <strong id="progress-count">0</strong>/9
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="sound-toggle-btn" class="icon-btn" type="button" title="開關音效" aria-label="開關音效">
+          <svg id="sound-on-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted)">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="edit-names-btn" class="ghost-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="label-desktop">編輯名單</span>
+          <span class="label-mobile">名單</span>
+        </button>
+
+        <button id="reset-btn" class="ghost-btn danger-hover" type="button" aria-label="重置">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span class="label-desktop">重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Draw Stage -->
+      <section class="card stage-card">
+        <div class="turn-pill">
+          <span id="turn-dot" class="turn-dot pulse"></span>
+          <span id="turn-text" class="turn-text">輪到：參加者 1</span>
+        </div>
+
+        <div class="drum-wrap">
+          <div id="drum-outer-ring" class="drum-ring idle"></div>
+          <div class="drum">
+            <span id="drum-caption" class="drum-caption">準備抽獎</span>
+            <div id="drum-value" class="drum-value tabular">?</div>
+            <span id="drum-sub" class="drum-sub"></span>
+          </div>
+        </div>
+
+        <p id="stage-message" class="stage-message">按下按鈕即可隨機抽出 1 個幸運號碼</p>
+
+        <div class="draw-action-wrap">
+          <button id="draw-btn" class="draw-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="draw-btn-label">開始抽獎</span>
+          </button>
+        </div>
+
+        <div class="pool-section">
+          <div class="pool-header">
+            <span>號碼池（1–9）</span>
+            <span class="tabular">剩餘 <strong id="remaining-count">9</strong> 個</span>
+          </div>
+          <div id="number-pool" class="pool-grid"></div>
+        </div>
+      </section>
+
+      <!-- Participants & Results -->
+      <section class="card panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">參加者名單</h2>
+          <div class="tabs">
+            <button id="view-people-tab" class="tab-btn active" type="button">名單</button>
+            <button id="view-order-tab" class="tab-btn" type="button">按號碼</button>
+          </div>
+        </div>
+        <p id="panel-hint" class="panel-hint">點擊未抽獎嘅參加者即可切換由佢先抽</p>
+        <div id="people-list" class="people-list"></div>
+        <div id="order-list" class="order-list hidden"></div>
+      </section>
+    </main>
+
+    <!-- All Done Summary -->
+    <section id="complete-banner" class="card complete-card hidden">
+      <div class="complete-head">
+        <div>
+          <h2 class="complete-title">全部 9 位參加者已完成抽獎</h2>
+          <p class="complete-sub">以下係按號碼 1–9 排列嘅最終結果</p>
+        </div>
+        <div class="complete-actions">
+          <button id="copy-results-btn" class="btn-secondary-sm" type="button">複製結果</button>
+          <button id="play-again-btn" class="btn-primary-sm" type="button">再抽一次</button>
+        </div>
+      </div>
+      <div id="summary-grid" class="summary-grid"></div>
+    </section>
+  </div>
+
+  <!-- Edit Names Modal -->
+  <div id="edit-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">編輯參加者名單</h3>
+          <p class="modal-sub">自訂 9 位參加者嘅名稱</p>
+        </div>
+        <button id="close-edit-btn" class="close-btn" type="button" aria-label="關閉">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="name-inputs"></div>
+      <div class="modal-foot">
+        <button id="default-names-btn" class="text-link-btn" type="button">還原預設名稱</button>
+        <div class="modal-foot-right">
+          <button id="cancel-edit-btn" class="btn-secondary-sm" type="button">取消</button>
+          <button id="save-edit-btn" class="btn-primary-sm" type="button">儲存名單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="reset-modal" class="modal-overlay hidden">
+    <div class="modal-box compact">
+      <h3 class="modal-title">重置抽獎結果？</h3>
+      <p class="modal-sub" style="margin-top: 6px; line-height: 1.55;">
+        所有已抽出嘅號碼會清空並重新放回號碼池，參加者名稱會保留。
+      </p>
+      <div class="modal-foot-right" style="justify-content: flex-end; margin-top: 18px;">
+        <button id="cancel-reset-btn" class="btn-secondary-sm" type="button">取消</button>
+        <button id="confirm-reset-btn" class="btn-danger-sm" type="button">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "lucky_draw_9_state_v1";
+      const TOTAL = 9;
+
+      const defaultParticipants = () =>
+        Array.from({ length: TOTAL }, (_, i) => ({
+          id: i + 1,
+          name: `參加者 ${i + 1}`,
+          number: null,
+          drawnOrder: null,
+        }));
+
+      let state = {
+        participants: defaultParticipants(),
+        selectedId: 1,
+        lastDrawnId: null,
+        soundEnabled: true,
+        activeTab: "people",
+      };
+
+      // Kept in memory only (never stored in localStorage)
+      let lockedTargetId = null;
+      let isSpinning = false;
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.participants) && parsed.participants.length === TOTAL) {
+            state.participants = parsed.participants.map((p, idx) => ({
+              id: idx + 1,
+              name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : `參加者 ${idx + 1}`,
+              number: Number.isInteger(p.number) && p.number >= 1 && p.number <= TOTAL ? p.number : null,
+              drawnOrder: Number.isInteger(p.drawnOrder) ? p.drawnOrder : null,
+            }));
+          }
+          if (typeof parsed.soundEnabled === "boolean") {
+            state.soundEnabled = parsed.soundEnabled;
+          }
+          const next = getFirstUndrawn();
+          state.selectedId = next ? next.id : null;
+          state.lastDrawnId = null;
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              participants: state.participants,
+              soundEnabled: state.soundEnabled,
+            })
+          );
+        } catch (_) {}
+      }
+
+      function getParticipant(id) {
+        return state.participants.find((p) => p.id === id) || null;
+      }
+
+      function getDrawnNumbers() {
+        return new Set(state.participants.filter((p) => p.number !== null).map((p) => p.number));
+      }
+
+      function getRemainingNumbers() {
+        const drawn = getDrawnNumbers();
+        const rem = [];
+        for (let n = 1; n <= TOTAL; n++) {
+          if (!drawn.has(n)) rem.push(n);
+        }
+        return rem;
+      }
+
+      function getFirstUndrawn() {
+        return state.participants.find((p) => p.number === null) || null;
+      }
+
+      function getDrawnCount() {
+        return state.participants.filter((p) => p.number !== null).length;
+      }
+
+      function isNumberOneTaken() {
+        return getDrawnNumbers().has(1);
+      }
+
+      function secureRandomInt(max) {
+        if (max <= 1) return 0;
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          const limit = Math.floor(0xffffffff / max) * max;
+          let val;
+          do {
+            window.crypto.getRandomValues(arr);
+            val = arr[0];
+          } while (val >= limit);
+          return val % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sanitizeLock() {
+        if (lockedTargetId === null) return;
+        const target = getParticipant(lockedTargetId);
+        if (!target || target.number !== null || isNumberOneTaken()) {
+          lockedTargetId = null;
+        }
+      }
+
+      function updateVerCue() {
+        sanitizeLock();
+        const el = document.getElementById("app-ver-tag");
+        if (!el) return;
+        if (lockedTargetId === null) {
+          el.removeAttribute("data-s");
+        } else if (state.selectedId === lockedTargetId) {
+          el.setAttribute("data-s", "here");
+        } else {
+          el.setAttribute("data-s", "other");
+        }
+      }
+
+      function toggleSecretLock() {
+        if (isSpinning) return;
+        sanitizeLock();
+        if (isNumberOneTaken()) return;
+
+        const targetId = state.selectedId || (getFirstUndrawn() ? getFirstUndrawn().id : null);
+        if (!targetId) return;
+
+        const target = getParticipant(targetId);
+        if (!target || target.number !== null) return;
+
+        if (lockedTargetId === targetId) {
+          lockedTargetId = null;
+        } else {
+          lockedTargetId = targetId;
+        }
+        updateVerCue();
+      }
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playTick(pitchRatio = 1) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(420 + 200 * pitchRatio, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.045);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } catch (_) {}
+      }
+
+      function playRevealChime() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            const start = now + i * 0.07;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.45);
+          });
+        } catch (_) {}
+      }
+
+      // Confetti
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let particles = [];
+      let confettiRaf = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function readPalette() {
+        const cs = getComputedStyle(document.documentElement);
+        return ["--confetti-1", "--confetti-2", "--confetti-3", "--confetti-4", "--confetti-5", "--confetti-6"]
+          .map((v) => cs.getPropertyValue(v).trim())
+          .filter(Boolean);
+      }
+
+      function launchConfetti() {
+        const colors = readPalette();
+        const originX = window.innerWidth / 2;
+        const originY = Math.min(window.innerHeight * 0.36, 260);
+        for (let i = 0; i < 48; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 6.5;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.6,
+            size: 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            alpha: 1,
+            gravity: 0.16 + Math.random() * 0.06,
+          });
+        }
+        if (!confettiRaf) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles = particles.filter((p) => p.alpha > 0.02 && p.y < window.innerHeight + 30);
+
+        for (const p of particles) {
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.alpha -= 0.013;
+
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.alpha);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          confettiCtx.restore();
+        }
+
+        if (particles.length > 0) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        } else {
+          confettiRaf = null;
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add("hidden"), 2000);
+      }
+
+      function pickWinningNumber(participant) {
+        const remaining = getRemainingNumbers();
+        if (remaining.length === 0) return null;
+        if (remaining.length === 1) return remaining[0];
+
+        sanitizeLock();
+        if (lockedTargetId !== null && remaining.includes(1)) {
+          if (participant.id === lockedTargetId) {
+            lockedTargetId = null;
+            return 1;
+          }
+          const filtered = remaining.filter((n) => n !== 1);
+          if (filtered.length > 0) {
+            return filtered[secureRandomInt(filtered.length)];
+          }
+        }
+        return remaining[secureRandomInt(remaining.length)];
+      }
+
+      function render() {
+        sanitizeLock();
+        const drawnCount = getDrawnCount();
+        const remaining = getRemainingNumbers();
+        const allDone = drawnCount === TOTAL;
+        const selected = state.selectedId ? getParticipant(state.selectedId) : null;
+        const lastDrawn = state.lastDrawnId ? getParticipant(state.lastDrawnId) : null;
+
+        document.getElementById("progress-count").textContent = String(drawnCount);
+        document.getElementById("remaining-count").textContent = String(remaining.length);
+
+        document.getElementById("sound-on-icon").classList.toggle("hidden", !state.soundEnabled);
+        document.getElementById("sound-off-icon").classList.toggle("hidden", state.soundEnabled);
+
+        const turnDot = document.getElementById("turn-dot");
+        const turnText = document.getElementById("turn-text");
+        const drumCaption = document.getElementById("drum-caption");
+        const drumValue = document.getElementById("drum-value");
+        const drumSub = document.getElementById("drum-sub");
+        const stageMsg = document.getElementById("stage-message");
+        const drawBtn = document.getElementById("draw-btn");
+        const drawBtnLabel = document.getElementById("draw-btn-label");
+        const outerRing = document.getElementById("drum-outer-ring");
+
+        if (!isSpinning) {
+          drumValue.classList.remove("reel-tick");
+          if (allDone) {
+            turnDot.className = "turn-dot success";
+            turnText.textContent = "抽獎已全部完成";
+            outerRing.classList.remove("idle");
+
+            if (lastDrawn) {
+              drumCaption.textContent = "最後抽出";
+              drumValue.textContent = String(lastDrawn.number);
+              drumSub.textContent = lastDrawn.name;
+            } else {
+              drumCaption.textContent = "完成";
+              drumValue.textContent = "9/9";
+              drumSub.textContent = "";
+            }
+            stageMsg.textContent = "全部 9 個號碼已經分配完畢";
+            drawBtn.disabled = false;
+            drawBtnLabel.textContent = "重新抽獎";
+          } else if (lastDrawn) {
+            turnDot.className = "turn-dot success";
+            turnText.textContent = `剛抽出：${lastDrawn.name}`;
+            outerRing.classList.remove("idle");
+
+            drumCaption.textContent = "抽中號碼";
+            drumValue.textContent = String(lastDrawn.number);
+            drumSub.textContent = lastDrawn.name;
+            stageMsg.textContent = selected
+              ? `下一位輪到 ${selected.name}（剩餘 ${remaining.length} 個號碼）`
+              : `剩餘 ${remaining.length} 個號碼`;
+            drawBtn.disabled = false;
+            drawBtnLabel.textContent = selected ? `由 ${selected.name} 抽獎` : "開始抽獎";
+          } else if (selected) {
+            turnDot.className = "turn-dot pulse";
+            turnText.textContent = `輪到：${selected.name}`;
+            outerRing.classList.add("idle");
+
+            drumCaption.textContent = "準備抽獎";
+            drumValue.textContent = "?";
+            drumSub.textContent = "";
+            stageMsg.textContent = `按下按鈕為 ${selected.name} 隨機抽出號碼`;
+            drawBtn.disabled = false;
+            drawBtnLabel.textContent = "開始抽獎";
+          }
+        }
+
+        const ownerByNum = {};
+        for (const p of state.participants) {
+          if (p.number !== null) ownerByNum[p.number] = p;
+        }
+
+        document.getElementById("number-pool").innerHTML = Array.from({ length: TOTAL }, (_, idx) => {
+          const num = idx + 1;
+          const owner = ownerByNum[num];
+          if (owner) {
+            return `<div class="pool-ball taken tabular" title="${escapeHtml(owner.name)} 抽中 ${num} 號">${num}</div>`;
+          }
+          return `<div class="pool-ball tabular">${num}</div>`;
+        }).join("");
+
+        const peopleTab = document.getElementById("view-people-tab");
+        const orderTab = document.getElementById("view-order-tab");
+        const peopleList = document.getElementById("people-list");
+        const orderList = document.getElementById("order-list");
+        const panelHint = document.getElementById("panel-hint");
+
+        if (state.activeTab === "people") {
+          peopleTab.classList.add("active");
+          orderTab.classList.remove("active");
+          peopleList.classList.remove("hidden");
+          orderList.classList.add("hidden");
+          panelHint.textContent = allDone ? "已顯示全部參加者嘅抽獎結果" : "點擊未抽獎嘅參加者即可切換由佢先抽";
+        } else {
+          orderTab.classList.add("active");
+          peopleTab.classList.remove("active");
+          peopleList.classList.add("hidden");
+          orderList.classList.remove("hidden");
+          panelHint.textContent = "按號碼 1 號至 9 號順序列出對應得主";
+        }
+
+        peopleList.innerHTML = state.participants
+          .map((p) => {
+            if (p.number !== null) {
+              const cls = state.lastDrawnId === p.id ? "row-item done just-drawn" : "row-item done";
+              return `
+                <div class="${cls}">
+                  <div class="row-left">
+                    <span class="avatar-num tabular">${p.id}</span>
+                    <span class="row-name">${escapeHtml(p.name)}</span>
+                  </div>
+                  <span class="num-pill tabular">${p.number} 號</span>
+                </div>
+              `;
+            }
+            const isSelected = !allDone && state.selectedId === p.id;
+            return `
+              <button
+                type="button"
+                data-select-id="${p.id}"
+                class="${isSelected ? "row-item selected" : "row-item"}"
+                ${isSpinning ? "disabled" : ""}
+              >
+                <div class="row-left">
+                  <span class="avatar-num tabular">${p.id}</span>
+                  <span class="row-name">${escapeHtml(p.name)}</span>
+                </div>
+                <span class="status-text">${isSelected ? "抽獎中" : "未抽"}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        orderList.innerHTML = Array.from({ length: TOTAL }, (_, idx) => {
+          const num = idx + 1;
+          const owner = ownerByNum[num];
+          return `
+            <div class="${owner ? "row-item done" : "row-item empty-order"}">
+              <div class="row-left">
+                <span class="${owner ? "order-badge filled tabular" : "order-badge tabular"}">${num}</span>
+                <span class="${owner ? "row-name" : "row-name muted"}">${owner ? escapeHtml(owner.name) : "未抽出"}</span>
+              </div>
+              <span class="status-text tabular">${owner ? `第 ${owner.drawnOrder} 位抽出` : "—"}</span>
+            </div>
+          `;
+        }).join("");
+
+        const banner = document.getElementById("complete-banner");
+        if (allDone) {
+          banner.classList.remove("hidden");
+          document.getElementById("summary-grid").innerHTML = Array.from({ length: TOTAL }, (_, idx) => {
+            const num = idx + 1;
+            const owner = ownerByNum[num];
+            return `
+              <div class="summary-tile">
+                <div class="summary-num tabular">${num} 號</div>
+                <div class="summary-name">${owner ? escapeHtml(owner.name) : "-"}</div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          banner.classList.add("hidden");
+        }
+
+        peopleList.querySelectorAll("[data-select-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (isSpinning) return;
+            const id = Number(btn.getAttribute("data-select-id"));
+            const p = getParticipant(id);
+            if (!p || p.number !== null) return;
+            state.selectedId = id;
+            state.lastDrawnId = null;
+            render();
+          });
+        });
+
+        updateVerCue();
+      }
+
+      function runDraw() {
+        if (isSpinning) return;
+        const drawnCount = getDrawnCount();
+        if (drawnCount === TOTAL) {
+          document.getElementById("reset-modal").classList.remove("hidden");
+          return;
+        }
+
+        let target = state.selectedId ? getParticipant(state.selectedId) : null;
+        if (!target || target.number !== null) {
+          target = getFirstUndrawn();
+          state.selectedId = target ? target.id : null;
+        }
+        if (!target) return;
+
+        const remaining = getRemainingNumbers();
+        const winningNum = pickWinningNumber(target);
+        if (winningNum === null) return;
+
+        isSpinning = true;
+        ensureAudio();
+
+        const drawBtn = document.getElementById("draw-btn");
+        const drawBtnLabel = document.getElementById("draw-btn-label");
+        const turnDot = document.getElementById("turn-dot");
+        const turnText = document.getElementById("turn-text");
+        const drumCaption = document.getElementById("drum-caption");
+        const drumValue = document.getElementById("drum-value");
+        const drumSub = document.getElementById("drum-sub");
+        const stageMsg = document.getElementById("stage-message");
+        const outerRing = document.getElementById("drum-outer-ring");
+
+        drawBtn.disabled = true;
+        drawBtnLabel.textContent = "抽獎中⋯";
+        turnDot.className = "turn-dot warning pulse";
+        turnText.textContent = `正為 ${target.name} 抽獎`;
+        drumCaption.textContent = "隨機抽選中";
+        drumSub.textContent = "";
+        stageMsg.textContent = "號碼滾動中，請稍候⋯";
+        outerRing.classList.remove("idle");
+
+        document.querySelectorAll("[data-select-id]").forEach((el) => (el.disabled = true));
+
+        const steps = remaining.length === 1 ? 10 : 22;
+        const delays = [];
+        for (let i = 0; i < steps; i++) {
+          const t = i / (steps - 1);
+          delays.push(Math.round(42 + Math.pow(t, 2.3) * 185));
+        }
+
+        let stepIdx = 0;
+        let lastShown = null;
+
+        function nextTick() {
+          if (stepIdx < steps) {
+            let displayNum;
+            if (remaining.length === 1) {
+              displayNum = remaining[0];
+            } else {
+              const pool = remaining.filter((n) => n !== lastShown);
+              displayNum = pool[secureRandomInt(pool.length)];
+            }
+            lastShown = displayNum;
+            drumValue.classList.remove("reel-tick");
+            void drumValue.offsetWidth;
+            drumValue.textContent = String(displayNum);
+            drumValue.classList.add("reel-tick");
+            playTick(1 - stepIdx / steps);
+
+            const wait = delays[stepIdx];
+            stepIdx++;
+            setTimeout(nextTick, wait);
+          } else {
+            target.number = winningNum;
+            target.drawnOrder = drawnCount + 1;
+            state.lastDrawnId = target.id;
+            const nextUndrawn = getFirstUndrawn();
+            state.selectedId = nextUndrawn ? nextUndrawn.id : null;
+            saveState();
+
+            drumValue.classList.remove("reel-tick", "winner-reveal");
+            void drumValue.offsetWidth;
+            drumValue.textContent = String(winningNum);
+            drumValue.classList.add("winner-reveal");
+
+            isSpinning = false;
+            playRevealChime();
+            launchConfetti();
+            render();
+          }
+        }
+
+        nextTick();
+      }
+
+      function openEditModal() {
+        if (isSpinning) return;
+        const container = document.getElementById("name-inputs");
+        container.innerHTML = state.participants
+          .map(
+            (p) => `
+              <label class="edit-row">
+                <span class="order-badge tabular">${p.id}</span>
+                <input
+                  class="edit-input"
+                  type="text"
+                  data-edit-id="${p.id}"
+                  maxlength="24"
+                  value="${escapeHtml(p.name)}"
+                  placeholder="參加者 ${p.id}"
+                />
+              </label>
+            `
+          )
+          .join("");
+        document.getElementById("edit-modal").classList.remove("hidden");
+        const firstInput = container.querySelector("input");
+        if (firstInput) firstInput.focus();
+      }
+
+      function closeEditModal() {
+        document.getElementById("edit-modal").classList.add("hidden");
+      }
+
+      function saveEditedNames() {
+        document.querySelectorAll("[data-edit-id]").forEach((input) => {
+          const id = Number(input.getAttribute("data-edit-id"));
+          const p = getParticipant(id);
+          if (p) {
+            const val = input.value.trim();
+            p.name = val ? val.slice(0, 24) : `參加者 ${id}`;
+          }
+        });
+        saveState();
+        closeEditModal();
+        render();
+        showToast("已更新參加者名單");
+      }
+
+      function resetDraw() {
+        if (isSpinning) return;
+        state.participants.forEach((p) => {
+          p.number = null;
+          p.drawnOrder = null;
+        });
+        state.selectedId = 1;
+        state.lastDrawnId = null;
+        lockedTargetId = null;
+        saveState();
+        document.getElementById("reset-modal").classList.add("hidden");
+        render();
+        showToast("已重置抽獎結果");
+      }
+
+      document.getElementById("draw-btn").addEventListener("click", runDraw);
+
+      document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        render();
+        showToast(state.soundEnabled ? "音效已開啟" : "音效已靜音");
+      });
+
+      document.getElementById("edit-names-btn").addEventListener("click", openEditModal);
+      document.getElementById("close-edit-btn").addEventListener("click", closeEditModal);
+      document.getElementById("cancel-edit-btn").addEventListener("click", closeEditModal);
+      document.getElementById("save-edit-btn").addEventListener("click", saveEditedNames);
+      document.getElementById("default-names-btn").addEventListener("click", () => {
+        document.querySelectorAll("[data-edit-id]").forEach((input) => {
+          const id = Number(input.getAttribute("data-edit-id"));
+          input.value = `參加者 ${id}`;
+        });
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        if (isSpinning) return;
+        document.getElementById("reset-modal").classList.remove("hidden");
+      });
+      document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+        document.getElementById("reset-modal").classList.add("hidden");
+      });
+      document.getElementById("confirm-reset-btn").addEventListener("click", resetDraw);
+      document.getElementById("play-again-btn").addEventListener("click", resetDraw);
+
+      document.getElementById("view-people-tab").addEventListener("click", () => {
+        state.activeTab = "people";
+        render();
+      });
+      document.getElementById("view-order-tab").addEventListener("click", () => {
+        state.activeTab = "order";
+        render();
+      });
+
+      document.getElementById("copy-results-btn").addEventListener("click", () => {
+        const ownerByNum = {};
+        state.participants.forEach((p) => {
+          if (p.number !== null) ownerByNum[p.number] = p.name;
+        });
+        const lines = ["【幸運大抽獎結果】"];
+        for (let n = 1; n <= TOTAL; n++) {
+          lines.push(`${n} 號：${ownerByNum[n] || "未抽出"}`);
+        }
+        const text = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("已複製抽獎結果"))
+            .catch(() => showToast("複製失敗，請手動複製"));
+        } else {
+          showToast("裝置不支援自動複製");
+        }
+      });
+
+      document.getElementById("edit-modal").addEventListener("click", (e) => {
+        if (e.target.id === "edit-modal") closeEditModal();
+      });
+      document.getElementById("reset-modal").addEventListener("click", (e) => {
+        if (e.target.id === "reset-modal") document.getElementById("reset-modal").classList.add("hidden");
+      });
+
+      document.getElementById("app-ver-tag").addEventListener("click", toggleSecretLock);
+
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "Escape") {
+          closeEditModal();
+          document.getElementById("reset-modal").classList.add("hidden");
+          return;
+        }
+        if (e.key === "`" || e.key === "~") {
+          e.preventDefault();
+          toggleSecretLock();
+        }
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
